@@ -1,5 +1,5 @@
 {
-  "versionCode": 113,
+  "versionCode": 114,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Mejorado: consejos en pantalla cuando el móvil no logra vincularse"
+  "notes": "Mejorado: el video se pausa cuando otra app empieza a sonar o se desconecta la salida de audio"
 }
