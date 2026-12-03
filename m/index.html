@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1019">
+<meta name="referrer" content="no-referrer">
+<title>wowcast Remote</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0c1019;--s1:#151822;--s2:#1d2130;--line:rgba(255,255,255,.08);--o:#ff6a1a;--y:#ffb21a;--navy:#1e2638;--ink:#141826;--t:#f5f6fa;--m:#9aa3b8;--ok:#3ddc97;--bad:#ff5c5c;--brand:linear-gradient(135deg,#ffb21a,#ff6a1a 55%,#ff3b30)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding:max(14px,env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));min-height:100vh;
+       background:radial-gradient(120% 60% at 10% -10%,rgba(30,42,74,.9),transparent 60%),radial-gradient(80% 50% at 110% 110%,rgba(255,107,26,.12),transparent 60%),var(--bg)}
+  button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+  .ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  input,textarea{font:inherit;width:100%;background:rgba(255,255,255,.05);color:var(--t);border:1px solid var(--line);border-radius:14px;padding:13px 15px;outline:none}
+  input:focus{border-color:var(--o);background:rgba(255,255,255,.08)}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  header .logo{height:30px;width:auto}
+  .brand{display:flex;align-items:center;gap:0;font-weight:700;font-size:21px;letter-spacing:-.5px}.brand b{color:#f2552c;font-weight:700}
+  .conn{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--m);background:rgba(255,255,255,.06);border:1px solid var(--line);padding:6px 11px;border-radius:99px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--m)}.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.wait{background:var(--y)}
+  .now{display:flex;gap:12px;align-items:center;background:rgba(21,24,34,.75);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:12px 14px;margin-bottom:16px}
+  .now img{width:62px;height:40px;object-fit:contain;border-radius:8px;background:#0006}
+  .now .num{font-weight:700;font-size:14px;color:var(--ink);background:var(--brand);border-radius:10px;padding:3px 9px;min-width:34px;text-align:center}
+  .now .ttl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now .sub{font-size:12px;color:var(--m)}
+  .tab{display:none}.tab.on{display:block;animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+  nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:rgba(18,20,28,.86);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;padding:6px}
+  nav button{flex:1;padding:8px 2px;border-radius:18px;color:var(--m);font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button.on{color:var(--ink);background:var(--brand)}
+  .pad{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:8px auto 30px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#232a40,#11141d 70%);border:1px solid var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.05),0 20px 50px rgba(0,0,0,.45);touch-action:none}
+  .pad button{position:absolute;color:#cbd2e1;width:33%;height:33%;display:grid;place-items:center}
+  .pad button .ic{width:30px;height:30px}
+  .pad .u{top:0;left:33.5%}.pad .d{bottom:0;left:33.5%}.pad .l{left:0;top:33.5%}.pad .r{right:0;top:33.5%}
+  .pad .ok{top:33.5%;left:33.5%;border-radius:50%;background:var(--brand);color:var(--ink);font-weight:700;font-size:17px;box-shadow:0 10px 30px rgba(255,107,26,.45)}
+  .pad button:active{transform:scale(.92)}
+  .pad .hint{position:absolute;bottom:-26px;width:100%;text-align:center;font-size:11px;color:var(--m)}
+  .grid{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+  .btn{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:13px 6px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#e2e6f0}
+  .btn:active{transform:scale(.96);background:rgba(255,255,255,.1)}
+  .btn.p{background:var(--brand);border:0;color:var(--ink);font-weight:600}
+  .wide{flex-direction:row;justify-content:center;gap:10px;font-size:15px;padding:15px}
+  .mic{width:100%;margin:6px 0 10px}
+  .mic.rec{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,107,26,.25)}}
+  .card{background:rgba(21,24,34,.75);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+  .card h3{margin:0 0 10px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .card h3 .ic{color:var(--o);width:19px;height:19px}
+  .row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .chip{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:12px;font-weight:500}
+  .chip.on{background:var(--brand);color:var(--ink);border-color:transparent}
+  .list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .vh{font-size:13px;font-weight:700;margin:12px 2px 8px}
+  .vrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+  .vcard{flex:0 0 96px;text-align:left;background:none;border:0;padding:0;color:inherit}
+  .vcard .p{width:96px;height:144px;border-radius:12px;background:rgba(255,255,255,.06) center/cover no-repeat;border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:flex-end}
+  .vcard .p span{background:var(--o,#ff6a1a);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;margin:6px;font-size:12px}
+  .vcard .t{font-size:12px;font-weight:600;margin-top:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .vcard .s{font-size:10px;color:var(--m)}
+  .item{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:11px 13px;text-align:left;width:100%}
+  .item .n{color:var(--y);font-weight:700;min-width:34px}
+  .item .g{font-size:11px;color:var(--m)}
+  .item.cur{border-color:var(--o);background:rgba(255,107,26,.08)}
+  .item .now{font-size:12px;color:var(--y);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item.ro{opacity:.45}
+  .srow{display:flex;gap:8px;align-items:center}.srow input{flex:1;margin:0}
+  .ebtn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:11px 12px;color:#e2e6f0;font-size:13px;white-space:nowrap}
+  .ebtn.on{background:var(--brand);color:var(--ink);border:0;font-weight:600}
+  .ehint{margin:0 0 8px;font-size:12px}
+  #pasteBox{width:100%;margin-top:12px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,197,49,.6);border-radius:16px;padding:14px;color:#fff;font:inherit;font-size:15px;resize:none;box-sizing:border-box}
+  .lbl{display:block;font-size:12px;color:var(--m);margin:12px 0 4px}
+  .btn.danger{color:#ff8a8a;border-color:rgba(255,92,92,.4)}
+  .btn.danger.sure{background:#ff5c5c;color:#fff;border:0}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+  .keypad button{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:20px;font-weight:600}
+  .muted{color:var(--m);font-size:12px}
+  .prog{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}
+  .prog>i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+  .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(26,29,40,.95);border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-weight:500;display:none;z-index:9;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .welcome{text-align:center;padding:50px 10px}
+  .welcome .logo{width:150px;height:auto}
+  .welcome h2{font-weight:700;font-size:26px;margin:14px 0 6px}
+  .tvs .item{justify-content:space-between}
+  code{font-size:12px;color:var(--y)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:16px;backdrop-filter:blur(4px)}
+  .modal.on{display:flex}
+  .sheet{width:100%;max-width:460px;background:#151822;border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:env(safe-area-inset-bottom);animation:in .2s ease}
+  .sheet h3{margin:0 0 6px;font-size:18px}
+  .sheet .warn{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.35);color:#ffb3b3;border-radius:14px;padding:10px 12px;font-size:13px;margin:12px 0}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2" ry="2" /><polyline points="17 2 12 7 7 2" /></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /><path d="m21.854 2.147-10.94 10.939" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></symbol><symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><line x1="22" x2="16" y1="9" y2="15" /><line x1="16" x2="22" y1="9" y2="15" /></symbol><symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9" /><line x1="4" x2="20" y1="15" y2="15" /><line x1="10" x2="8" y1="3" y2="21" /><line x1="16" x2="14" y1="3" y2="21" /></symbol><symbol id="i-dices" viewBox="0 0 24 24"><rect width="12" height="12" x="2" y="10" rx="2" ry="2" /><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" /><path d="M6 18h.01" /><path d="M10 14h.01" /><path d="M15 6h.01" /><path d="M18 9h.01" /></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol><symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01" /><path d="M3 18h.01" /><path d="M3 6h.01" /><path d="M8 12h13" /><path d="M8 18h13" /><path d="M8 6h13" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01" /><path d="M2 8.82a15 15 0 0 1 20 0" /><path d="M5 12.859a10 10 0 0 1 14 0" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol></svg>
+<header>
+  <img class="logo" src="logo.svg" alt="wowcast">
+  <div class="brand"><span>wow</span><b>cast</b></div>
+  <div class="conn"><div id="dot" class="dot"></div><span id="connText">Conectando…</span></div>
+</header>
+
+<section id="welcome" class="welcome" style="display:none">
+  <img class="logo" src="logo.svg" alt="wowcast">
+  <h2>Vincula tu TV</h2>
+  <p class="muted">En la app wowcast de tu Fire TV o Google TV abre <b>Vincular móvil</b> y escanea el código QR con la cámara de este teléfono.</p>
+</section>
+
+<main id="app" style="display:none">
+  <div class="now" id="now">
+    <div class="num" id="nowNum">–</div>
+    <img id="nowLogo" alt="" style="display:none">
+    <div style="min-width:0;flex:1">
+      <div class="ttl" id="nowTitle">Esperando a la TV…</div>
+      <div class="sub" id="nowSub"></div>
+    </div>
+    <button class="chip" id="nowFav" onclick="ctl('fav')">☆</button>
+  </div>
+
+  <div class="tab on" id="t-remote">
+    <div class="pad" id="pad">
+      <button class="u" data-k="up"><svg class="ic"><use href="#i-chevron-up"/></svg></button>
+      <button class="l" data-k="left"><svg class="ic" style="transform:rotate(-90deg)"><use href="#i-chevron-up"/></svg></button>
+      <button class="ok" data-k="ok">OK</button>
+      <button class="r" data-k="right"><svg class="ic" style="transform:rotate(90deg)"><use href="#i-chevron-up"/></svg></button>
+      <button class="d" data-k="down"><svg class="ic"><use href="#i-chevron-down"/></svg></button>
+      <div class="hint">Toca o desliza · mantén pulsado para repetir</div>
+    </div>
+    <div class="grid">
+      <button class="btn" onclick="key('back')"><svg class="ic"><use href="#i-undo-2"/></svg>Atrás</button>
+      <button class="btn" onclick="key('home')"><svg class="ic"><use href="#i-house"/></svg>Inicio</button>
+      <button class="btn p" onclick="ctl('toggle')"><svg class="ic"><use href="#i-play"/></svg>Play/Pausa</button>
+      <button class="btn" onclick="ctl('prev')"><svg class="ic"><use href="#i-chevron-down"/></svg>Canal −</button>
+      <button class="btn" onclick="ctl('last')"><svg class="ic"><use href="#i-repeat"/></svg>Último</button>
+      <button class="btn" onclick="ctl('next')"><svg class="ic"><use href="#i-chevron-up"/></svg>Canal +</button>
+      <button class="btn" onclick="ctl('mute')"><svg class="ic"><use href="#i-volume-x"/></svg>Silencio</button>
+      <button class="btn" onclick="toggleKeypad()"><svg class="ic"><use href="#i-hash"/></svg>Números</button>
+      <button class="btn" onclick="ctl('random')"><svg class="ic"><use href="#i-dices"/></svg>Sorpresa</button>
+    </div>
+    <div class="keypad" id="keypad" style="display:none"></div>
+    <button class="btn p wide mic" id="mic" onclick="voice()"><svg class="ic"><use href="#i-mic"/></svg><span id="micText">Di un canal: "pon noticias"</span></button>
+  </div>
+
+  <div class="tab" id="t-channels">
+    <div class="srow"><input id="q" placeholder="Buscar canal…" oninput="renderList(); searchVod()"><button class="ebtn" id="editBtn" onclick="toggleEdit()"><svg class="ic"><use href="#i-pencil"/></svg><span>Editar</span></button></div>
+    <div class="chips" id="groupChips"></div>
+    <div class="muted ehint" id="editHint" style="display:none">Modo edición: toca un canal para renombrarlo, cambiarlo de grupo, moverlo o eliminarlo. Los canales del catálogo no se pueden editar.</div>
+    <div id="vodBox" style="display:none"><div class="vh">🎬 <span id="vodTitle">Películas y series</span></div><div class="vrow" id="vodList"></div></div>
+    <div class="list" id="list"><div class="muted">Cargando lista de la TV…</div></div>
+  </div>
+
+  <div class="tab" id="t-send">
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-smartphone"/></svg>Desde tu móvil</h3>
+      <div class="row" style="margin-top:0">
+        <label class="btn p"><svg class="ic"><use href="#i-film"/></svg>Video de la galería<input type="file" accept="video/*" style="display:none" onchange="sendMedia(this,'video')"></label>
+        <label class="btn"><svg class="ic"><use href="#i-image"/></svg>Fotos<input type="file" accept="image/*" multiple style="display:none" onchange="sendMedia(this,'image')"></label>
+      </div>
+      <div id="mediaBox" style="display:none">
+        <div class="prog"><i id="mediaBar"></i></div>
+        <div class="muted" id="mediaText" style="margin-top:6px"></div>
+      </div>
+      <p class="muted">Se ve en la TV por tu Wi-Fi y se borra al terminar. Nada sale a internet.</p>
+      <p class="muted" id="lanNote" style="display:none">Conectado por internet: para enviar videos y fotos, el móvil tiene que estar en la misma Wi-Fi que la TV.</p>
+    </div>
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-send"/></svg>Enviar video o stream</h3>
+      <input id="url" type="url" placeholder="YouTube, Twitch, Kick, Vimeo, .m3u8, .mp4…">
+      <div style="height:8px"></div>
+      <input id="title" placeholder="Nombre (opcional)">
+      <div class="row">
+        <button class="btn" onclick="pasteUrl()"><svg class="ic"><use href="#i-clipboard"/></svg>Pegar</button>
+        <button class="btn p" onclick="sendUrl(false)"><svg class="ic"><use href="#i-play"/></svg>Ver en TV</button>
+        <button class="btn" onclick="sendUrl(true)"><svg class="ic"><use href="#i-save"/></svg>Guardar</button>
+      </div>
+      <p class="muted">Truco: instala esta página como app (menú ⋮ → <i>Instalar app</i>) y en YouTube usa <b>Compartir → wowcast</b>.</p>
+    </div>
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-list"/></svg>Lista IPTV (M3U)</h3>
+      <input id="m3uUrl" type="url" placeholder="https://…/lista.m3u">
+      <div class="row">
+        <button class="btn p" onclick="sendM3uUrl()"><svg class="ic"><use href="#i-download"/></svg>Cargar URL</button>
+        <label class="btn"><svg class="ic"><use href="#i-upload"/></svg>Subir archivo<input type="file" accept=".m3u,.m3u8,.txt" style="display:none" onchange="sendM3uFile(this)"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-globe"/></svg>World IPTV</h3>
+      <p class="muted">Abre en la TV el explorador de canales gratuitos por país, categoría o idioma.</p>
+      <button class="btn wide" onclick="ctl('iptv')"><svg class="ic"><use href="#i-globe"/></svg>Abrir en la TV</button>
+    </div>
+  </div>
+
+  <div class="tab" id="t-more">
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-moon"/></svg>Temporizador de apagado</h3>
+      <div class="chips">
+        <button class="chip" onclick="sleepIn(15)">15 min</button>
+        <button class="chip" onclick="sleepIn(30)">30 min</button>
+        <button class="chip" onclick="sleepIn(60)">1 h</button>
+        <button class="chip" onclick="sleepIn(90)">1 h 30</button>
+        <button class="chip" onclick="sleepIn(0)">Cancelar</button>
+      </div>
+      <div class="muted" id="sleepInfo"></div>
+    </div>
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-heart-pulse"/></svg>Salud de canales</h3>
+      <p class="muted">La TV revisa qué canales están caídos y los oculta.</p>
+      <button class="btn wide" onclick="send({t:'health'})"><svg class="ic"><use href="#i-refresh-cw"/></svg>Revisar ahora</button>
+    </div>
+    <div class="card">
+      <h3><svg class="ic"><use href="#i-save"/></svg>Copia de seguridad</h3>
+      <p class="muted">Guarda en este móvil tus listas, favoritos y el orden de los canales de la TV, o restaura una copia anterior.</p>
+      <div class="row">
+        <button class="btn" onclick="downloadBackup()"><svg class="ic"><use href="#i-download"/></svg>Guardar copia</button>
+        <label class="btn"><svg class="ic"><use href="#i-upload"/></svg>Restaurar<input type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"></label>
+      </div>
+    </div>
+    <p class="muted" id="ver"></p>
+  </div>
+</main>
+
+<nav id="nav" style="display:none">
+  <button class="on" data-tab="remote"><svg class="ic"><use href="#i-gamepad-2"/></svg>Mando</button>
+  <button data-tab="channels"><svg class="ic"><use href="#i-tv"/></svg>Canales</button>
+  <button data-tab="send"><svg class="ic"><use href="#i-send"/></svg>Enviar</button>
+  <button data-tab="more"><svg class="ic"><use href="#i-settings"/></svg>Más</button>
+</nav>
+<div class="modal" id="voiceModal">
+  <div class="sheet">
+    <h3>¿Qué quieres ver?</h3>
+    <div class="muted" style="margin-bottom:10px">Toca el <b>🎤 micrófono de tu teclado</b> y di, por ejemplo, "noticias", "canal 12" o "ESPN". También puedes escribirlo.</div>
+    <form onsubmit="sendVoice(event)">
+      <input id="voiceText" placeholder="Di o escribe un canal…" autocomplete="off" enterkeyhint="send">
+      <div class="row">
+        <button type="button" class="btn" onclick="closeVoice()">Cancelar</button>
+        <button type="submit" class="btn p">Enviar a la TV</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="modal" id="restoreModal">
+  <div class="sheet">
+    <h3>¿Restaurar esta copia?</h3>
+    <div class="muted" id="restoreInfo"></div>
+    <div class="warn">Se reemplazarán las listas, favoritos y el orden de canales que hay ahora en la TV. Esta acción no se puede deshacer.</div>
+    <div class="row">
+      <button class="btn" onclick="closeRestore()">Cancelar</button>
+      <button class="btn p" onclick="confirmRestore()">Sí, restaurar</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="pasteModal">
+  <div class="sheet">
+    <h3>Pegar enlace</h3>
+    <div class="muted">Mantén pulsado el recuadro y toca <b>Pegar</b>. El enlace se detecta solo.</div>
+    <textarea id="pasteBox" rows="3" placeholder="Mantén pulsado aquí → Pegar" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn" onclick="closePaste()">Cancelar</button>
+      <button class="btn p" onclick="pasteOk()">Usar enlace</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="editModal">
+  <div class="sheet">
+    <h3 id="editTitle">Editar canal</h3>
+    <div class="muted" id="editInfo"></div>
+    <label class="lbl">Nombre</label>
+    <input id="editName" placeholder="Nombre del canal">
+    <label class="lbl">Grupo</label>
+    <input id="editGroup" list="groupList" placeholder="Grupo">
+    <datalist id="groupList"></datalist>
+    <div class="row">
+      <button class="btn" onclick="editOp('top')">⤒ Al inicio</button>
+      <button class="btn" onclick="editOp('up')">↑ Subir</button>
+      <button class="btn" onclick="editOp('down')">↓ Bajar</button>
+    </div>
+    <div class="row">
+      <button class="btn danger" id="delBtn" onclick="editDelete()">Eliminar</button>
+      <button class="btn" onclick="closeEdit()">Cerrar</button>
+      <button class="btn p" onclick="editSave()">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></symbol></svg>
+</body>
+</html>
