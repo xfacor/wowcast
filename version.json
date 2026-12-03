@@ -1,5 +1,5 @@
 {
-  "versionCode": 114,
+  "versionCode": 115,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Mejorado: el video se pausa cuando otra app empieza a sonar o se desconecta la salida de audio"
+  "notes": "Nuevo: el mando del móvil también funciona por internet (cifrado)"
 }
