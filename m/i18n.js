@@ -59,6 +59,19 @@ const EN = {
   'Archivo de copia no válido': 'Invalid backup file', 'No se pudo enviar la copia': 'Couldn\'t send the backup',
   '📺 Enviado a la TV': '📺 Sent to the TV', 'Listo': 'Done', 'Los canales del catálogo no se pueden editar': 'Catalog channels can\'t be edited',
   '¿Seguro? Toca otra vez': 'Sure? Tap again', 'Lista': 'Playlist', 'Móvil': 'Phone',
+  // Aceptar móviles, reproducción, recientes y destacados
+  'Acepta este móvil en la TV': 'Accept this phone on the TV', 'La TV no aceptó este móvil': 'The TV didn\'t accept this phone',
+  'Primero acepta este móvil en la TV': 'First accept this phone on the TV',
+  'En la TV aparece un aviso: pulsa «Permitir» para usar este móvil como mando.': 'A message appears on the TV: press “Allow” to use this phone as a remote.',
+  'La TV no aceptó este móvil. Si fue un error, espera unos minutos y vuelve a abrir esta página.': 'The TV didn\'t accept this phone. If that was a mistake, wait a few minutes and open this page again.',
+  'Audio': 'Audio', 'Subtítulos': 'Subtitles', 'Desactivados': 'Off', 'Episodios': 'Episodes', 'Siguiente episodio': 'Next episode',
+  '⏭ Siguiente episodio': '⏭ Next episode', 'Cargando episodios…': 'Loading episodes…', 'Visto': 'Watched', 'No hay episodios para mostrar.': 'No episodes to show.',
+  'Revisando canales…': 'Checking channels…', 'Empezando la revisión…': 'Starting the check…', 'Última revisión:': 'Last check:',
+  'La TV ya está revisando los canales': 'The TV is already checking the channels', '🩺 La TV está revisando los canales…': '🩺 The TV is checking the channels…',
+  '🔕 Recordatorio quitado': '🔕 Reminder removed', '🔔 La TV te avisará cuando empiece': '🔔 The TV will remind you when it starts',
+  'EN VIVO': 'LIVE', 'Patrocinado': 'Sponsored', '🕘 Recientes': '🕘 Recent', '✨ Destacados de hoy': '✨ Today\'s highlights',
+  'Cruceta': 'D-pad', 'Touchpad': 'Touchpad', 'Desliza para moverte · toca para OK': 'Swipe to move · tap for OK', 'mantén pulsado para Atrás': 'hold for Back',
+  '🌍 Abriendo World IPTV en la TV': '🌍 Opening World IPTV on the TV',
   'Desde tu móvil': 'From your phone', 'Video de la galería': 'Gallery video', 'Fotos': 'Photos',
   'Se ve en la TV por tu Wi-Fi y se borra al terminar. Nada sale a internet.': 'It plays on the TV over your Wi-Fi and is deleted afterwards. Nothing goes to the internet.',
   'Enviando a la TV…': 'Sending to the TV…', 'Espera a que termine el envío': 'Wait for the current upload to finish',
@@ -82,6 +95,10 @@ function tx(s) {
   if ((m = s.match(/^Se apagará a las (.+)$/))) return 'Turns off at ' + m[1];
   if ((m = s.match(/^App de TV v(.+)$/))) return 'TV app v' + m[1];
   if ((m = s.match(/^(\d+) canales$/))) return m[1] + ' channels';
+  if ((m = s.match(/^Revisando (\d+) de (\d+) canales…$/))) return 'Checking ' + m[1] + ' of ' + m[2] + ' channels…';
+  if ((m = s.match(/^Temporada (.+)$/))) return 'Season ' + m[1];
+  if ((m = s.match(/^Episodio (.+)$/))) return 'Episode ' + m[1];
+  if ((m = s.match(/^Patrocinado · (.+)$/))) return 'Sponsored · ' + m[1];
   if ((m = s.match(/^… y (\d+) más\. Usa la búsqueda\.$/))) return '… and ' + m[1] + ' more. Use search.';
   return s;
 }

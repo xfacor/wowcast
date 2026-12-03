@@ -94,6 +94,28 @@
   .modal.on{display:flex}
   .sheet{width:100%;max-width:460px;background:#151822;border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:env(safe-area-inset-bottom);animation:in .2s ease}
   .sheet h3{margin:0 0 6px;font-size:18px}
+  .notice{display:flex;gap:10px;align-items:center;border-color:rgba(255,178,26,.5);background:rgba(255,178,26,.1);font-size:13px}
+  .notice b{color:var(--y)}
+  .pcard{padding:14px 14px 10px}
+  .pcard input[type=range]{-webkit-appearance:none;appearance:none;height:6px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.12);margin:6px 0 4px}
+  .pcard input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--y);box-shadow:0 0 0 4px rgba(255,178,26,.25)}
+  .pcard input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--y)}
+  .ptime{display:flex;justify-content:space-between;font-size:12px;color:var(--m);font-variant-numeric:tabular-nums}
+  .pcard .row{margin-top:8px}.pcard .btn{flex-direction:row;justify-content:center;font-size:13px;padding:11px 6px}
+  .pcard .lbl{margin:10px 0 2px}.pcard .chips{margin:4px 0;flex-wrap:nowrap;overflow-x:auto}.pcard .chip{white-space:nowrap}
+  .seg{display:flex;justify-content:center;gap:6px;margin:0 0 6px}
+  .tpad{position:relative;height:min(300px,62vw);margin:8px 0 30px;border-radius:28px;background:radial-gradient(circle at 50% 30%,#232a40,#11141d 75%);border:1px solid var(--line);touch-action:none;display:grid;place-items:center;color:var(--m);font-size:12px;text-align:center;padding:16px;user-select:none;-webkit-user-select:none}
+  .tpad.on{border-color:var(--o);box-shadow:inset 0 0 40px rgba(255,107,26,.15)}
+  .tpad svg{width:34px;height:34px;opacity:.35;margin:0 auto 8px;display:block}
+  .erow{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scroll-snap-type:x mandatory}
+  .ecard{flex:0 0 220px;scroll-snap-align:start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .ecard .ei{height:118px;background:rgba(255,255,255,.06) center/cover no-repeat;display:flex;gap:6px;align-items:flex-start;padding:8px;flex-wrap:wrap}
+  .ecard .eb{font-size:10px;font-weight:600;background:rgba(12,16,25,.85);border-radius:99px;padding:3px 8px}
+  .ecard .eb.live{background:#ff3b30;color:#fff}.ecard .eb.sp{background:var(--y);color:var(--ink)}
+  .ecard .et{font-size:13px;font-weight:600;padding:8px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ecard .ea{display:flex;gap:6px;padding:8px 10px 10px}.ecard .chip.p{flex:1;background:var(--brand);color:var(--ink);border:0;font-weight:600}
+  .hscroll{flex-wrap:nowrap;overflow-x:auto}.hscroll .chip{white-space:nowrap}
+  .sheet .list{max-height:55vh;overflow-y:auto}
   .sheet .warn{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.35);color:#ffb3b3;border-radius:14px;padding:10px 12px;font-size:13px;margin:12px 0}
 
 </style>
@@ -113,6 +135,7 @@
 </section>
 
 <main id="app" style="display:none">
+  <div class="card notice" id="approveNote" style="display:none"><svg class="ic"><use href="#i-tv"/></svg><span>En la TV aparece un aviso: pulsa «Permitir» para usar este móvil como mando.</span></div>
   <div class="now" id="now">
     <div class="num" id="nowNum">–</div>
     <img id="nowLogo" alt="" style="display:none">
@@ -124,6 +147,28 @@
   </div>
 
   <div class="tab on" id="t-remote">
+    <div class="card pcard" id="playCard" style="display:none">
+      <div id="seekBox">
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición">
+        <div class="ptime"><span id="posT">0:00</span><span id="durT">0:00</span></div>
+        <div class="row">
+          <button class="btn" onclick="seekBy(-10)"><svg class="ic"><use href="#i-undo-2"/></svg>10 s</button>
+          <button class="btn p" onclick="ctl('toggle')"><svg class="ic"><use href="#i-play"/></svg>Play/Pausa</button>
+          <button class="btn" onclick="seekBy(10)">10 s<svg class="ic" style="transform:scaleX(-1)"><use href="#i-undo-2"/></svg></button>
+        </div>
+      </div>
+      <div class="row" id="epRow" style="display:none">
+        <button class="btn" id="epsBtn" onclick="openEps()"><svg class="ic"><use href="#i-list"/></svg>Episodios</button>
+        <button class="btn p" onclick="nextEp()"><svg class="ic"><use href="#i-chevron-up"/></svg>Siguiente episodio</button>
+      </div>
+      <div id="audBox" style="display:none"><div class="lbl">Audio</div><div class="chips" id="audChips"></div></div>
+      <div id="subBox" style="display:none"><div class="lbl">Subtítulos</div><div class="chips" id="subChips"></div></div>
+    </div>
+    <div class="seg" id="padMode">
+      <button class="chip on" data-m="dpad" onclick="setPadMode('dpad')">Cruceta</button>
+      <button class="chip" data-m="touch" onclick="setPadMode('touch')">Touchpad</button>
+    </div>
+    <div class="tpad" id="tpad" style="display:none"><div><svg class="ic"><use href="#i-smartphone"/></svg>Desliza para moverte · toca para OK<br>mantén pulsado para Atrás</div></div>
     <div class="pad" id="pad">
       <button class="u" data-k="up"><svg class="ic"><use href="#i-chevron-up"/></svg></button>
       <button class="l" data-k="left"><svg class="ic" style="transform:rotate(-90deg)"><use href="#i-chevron-up"/></svg></button>
@@ -145,6 +190,8 @@
     </div>
     <div class="keypad" id="keypad" style="display:none"></div>
     <button class="btn p wide mic" id="mic" onclick="voice()"><svg class="ic"><use href="#i-mic"/></svg><span id="micText">Di un canal: "pon noticias"</span></button>
+    <div id="recentBox" style="display:none"><div class="vh">🕘 Recientes</div><div class="chips hscroll" id="recentChips"></div></div>
+    <div id="evBox" style="display:none"><div class="vh">✨ Destacados de hoy</div><div class="erow" id="evList"></div></div>
   </div>
 
   <div class="tab" id="t-channels">
@@ -192,7 +239,7 @@
     <div class="card">
       <h3><svg class="ic"><use href="#i-globe"/></svg>World IPTV</h3>
       <p class="muted">Abre en la TV el explorador de canales gratuitos por país, categoría o idioma.</p>
-      <button class="btn wide" onclick="ctl('iptv')"><svg class="ic"><use href="#i-globe"/></svg>Abrir en la TV</button>
+      <button class="btn wide" onclick="ctl('iptv'); toast('🌍 Abriendo World IPTV en la TV')"><svg class="ic"><use href="#i-globe"/></svg>Abrir en la TV</button>
     </div>
   </div>
 
@@ -211,7 +258,9 @@
     <div class="card">
       <h3><svg class="ic"><use href="#i-heart-pulse"/></svg>Salud de canales</h3>
       <p class="muted">La TV revisa qué canales están caídos y los oculta.</p>
-      <button class="btn wide" onclick="send({t:'health'})"><svg class="ic"><use href="#i-refresh-cw"/></svg>Revisar ahora</button>
+      <button class="btn wide" id="healthBtn" onclick="checkHealth()"><svg class="ic"><use href="#i-refresh-cw"/></svg>Revisar ahora</button>
+      <div class="prog" style="display:none"><i id="healthBar"></i></div>
+      <div class="muted" id="healthInfo" style="margin-top:8px"></div>
     </div>
     <div class="card">
       <h3><svg class="ic"><use href="#i-save"/></svg>Copia de seguridad</h3>
@@ -242,6 +291,14 @@
         <button type="submit" class="btn p">Enviar a la TV</button>
       </div>
     </form>
+  </div>
+</div>
+<div class="modal" id="epsModal" onclick="if(event.target===this)closeEps()">
+  <div class="sheet">
+    <h3 id="epsTitle">Episodios</h3>
+    <div class="chips hscroll" id="epsSeasons"></div>
+    <div class="list" id="epsList"></div>
+    <div class="row"><button class="btn" onclick="closeEps()">Cerrar</button></div>
   </div>
 </div>
 <div class="modal" id="restoreModal">

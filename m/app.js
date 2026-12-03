@@ -19,7 +19,11 @@ let editing = null;
 let group = '';
 let transport = null;
 let pendingShare = null;
-const devId = store.get('sc_dev', null) || (() => { const id = 'd' + Math.random().toString(36).slice(2, 10); store.set('sc_dev', id); return id; })();
+// Id aleatorio de este móvil: la TV lo usa para recordar que ya lo aceptaste (no identifica a nadie).
+const devId = store.get('sc_dev', null) || (() => {
+  const id = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+  store.set('sc_dev', id); return id;
+})();
 let devName = store.get('sc_name', null) || guessName();
 
 function guessName() {
@@ -51,7 +55,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.id === 't-' + b.dataset.tab));
-  if (b.dataset.tab === 'channels') send({ t: 'list' });
+  if (b.dataset.tab === 'channels') { if (!channels.length) $('list').innerHTML = '<div class="muted">' + L('Cargando lista de la TV…') + '</div>'; send({ t: 'list' }); }
   window.scrollTo(0, 0);
 }));
 
@@ -66,7 +70,14 @@ class BaseTransport {
   async poll() {
     try {
       const r = await this.request('GET', '/api/state');
-      if (r.ok) { setConn('on', this.label === 'Wi-Fi' ? 'Conectado · Wi-Fi' : 'Conectado · internet'); onMessage(r.json); }
+      setApproval(r);
+      if (r.ok) {
+        setConn('on', this.label === 'Wi-Fi' ? 'Conectado · Wi-Fi' : 'Conectado · internet'); onMessage(r.json);
+        // Recién aceptado en la TV: se saluda y se pide la lista.
+        if (this.waiting) { this.waiting = false; this.send({ t: 'hello' }); }
+      }
+      else if (r.status === 401) { this.waiting = true; setConn('wait', 'Acepta este móvil en la TV'); }
+      else if (r.status === 403 && r.json && r.json.denied) setConn('', 'La TV no aceptó este móvil');
       else if (r.status === 403) setConn('', 'PIN incorrecto');
       else if (r.status === 429) setConn('', 'Bloqueado 5 min');
     } catch (e) { setConn('', this.tvOn === false ? 'La TV no está conectada' : 'TV no responde'); }
@@ -76,8 +87,11 @@ class BaseTransport {
     const full = Object.assign({ mid: Math.random().toString(36).slice(2), dev: devId, name: devName }, msg);
     try {
       const r = await this.request('POST', '/api/cmd', {}, full);
+      setApproval(r);
+      if (r.status === 401) { this.waiting = true; if (msg.t !== 'hello') toast('Primero acepta este móvil en la TV'); return; }
+      if (r.status === 403 && r.json && r.json.denied) { toast('La TV no aceptó este móvil'); return; }
       if (!r.ok) toast(r.status === 403 ? 'PIN incorrecto: vuelve a escanear el QR' : 'Error ' + r.status);
-      if (msg.t === 'list' || msg.t === 'hello') {
+      if (msg.t === 'list' || msg.t === 'hello' || msg.t === 'remind') {
         const l = await this.request('GET', '/api/list');
         if (l.ok) onMessage(l.json);
       }
@@ -90,7 +104,7 @@ class BaseTransport {
 class LocalTransport extends BaseTransport {
   constructor(pin) { super(); this.pin = pin; this.label = 'Wi-Fi'; this.lan = true; }
   async request(m, p, q = {}, body = null) {
-    const qs = new URLSearchParams(Object.assign({ pin: this.pin }, q)).toString();
+    const qs = new URLSearchParams(Object.assign({ pin: this.pin, dev: devId, name: devName }, q)).toString();
     const opt = { method: m, cache: 'no-store' };
     if (body != null) { opt.headers = { 'Content-Type': 'application/json' }; opt.body = typeof body === 'string' ? body : JSON.stringify(body); }
     const r = await fetch(p + '?' + qs, opt);
@@ -146,7 +160,7 @@ class CloudTransport extends BaseTransport {
     const q = rid();
     const body = typeof b === 'string' ? JSON.parse(b) : b;
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, new TextEncoder().encode(JSON.stringify({ q, m, p, a, b: body }))));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, new TextEncoder().encode(JSON.stringify({ q, m, p, a, b: body, d: devId, n: devName }))));
     const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
     const enc = b64e(all), size = 200000, n = Math.ceil(enc.length / size), id = rid();
     for (let i = 0; i < n; i++) this.ws.send(id + '|' + i + '|' + n + '|' + enc.slice(i * size, (i + 1) * size));
@@ -162,7 +176,17 @@ class CloudTransport extends BaseTransport {
 // ---------------------------------------------------------------- mensajes de la TV
 function onMessage(m) {
   if (m.t === 'state') { state = m; renderState(); }
-  else if (m.t === 'list') { channels = m.items || []; renderGroups(); renderList(); }
+  else if (m.t === 'list') { channels = m.items || []; events = m.ev || []; renderGroups(); renderList(); renderRecents(); renderEvents(); }
+}
+
+// Aviso «acepta este móvil en la TV» (cada móvil nuevo se acepta una vez).
+function setApproval(r) {
+  const box = $('approveNote'); if (!box) return;
+  const denied = r && r.status === 403 && r.json && r.json.denied;
+  box.style.display = r && (r.status === 401 || denied) ? '' : 'none';
+  if (r && (r.status === 401 || denied)) box.querySelector('span').textContent = L(denied
+    ? 'La TV no aceptó este móvil. Si fue un error, espera unos minutos y vuelve a abrir esta página.'
+    : 'En la TV aparece un aviso: pulsa «Permitir» para usar este móvil como mando.');
 }
 
 function renderState() {
@@ -176,7 +200,147 @@ function renderState() {
   $('sleepInfo').textContent = state.sleepAt ? tx('Se apagará a las ' + new Date(state.sleepAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : L('Sin temporizador');
   $('ver').textContent = state.version ? tx('App de TV v' + state.version) : '';
   renderList(true);
+  renderPlay();
+  renderHealth();
 }
+
+// ---------------------------------------------------------------- reproducción: barra, audio, subtítulos, episodios
+let seekDrag = false, posBase = 0, posAt = 0;
+const fmt = (ms) => {
+  const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
+};
+function curPos() { return Math.min(state.dur || 0, posBase + (state.playing ? Date.now() - posAt : 0)); }
+function renderPlay() {
+  const hasSeek = state.dur > 0, aud = state.aud || [], sub = state.sub || [];
+  const show = !!state.title && (hasSeek || aud.length > 1 || sub.length || state.ep);
+  $('playCard').style.display = show ? '' : 'none';
+  if (!show) return;
+  $('seekBox').style.display = hasSeek ? '' : 'none';
+  if (hasSeek) { posBase = state.pos || 0; posAt = Date.now(); tickSeek(); }
+  $('epRow').style.display = state.ep ? '' : 'none';
+  $('epsBtn').style.display = state.eps ? '' : 'none';
+  $('audBox').style.display = aud.length > 1 ? '' : 'none';
+  $('audChips').innerHTML = aud.map((a, i) => `<button class="chip${a.s ? ' on' : ''}" data-k="a" data-i="${i}">${esc(a.l)}</button>`).join('');
+  $('subBox').style.display = sub.length ? '' : 'none';
+  $('subChips').innerHTML = `<button class="chip${state.subOn ? '' : ' on'}" data-k="s" data-i="-1">${L('Desactivados')}</button>` +
+    sub.map((a, i) => `<button class="chip${a.s && state.subOn ? ' on' : ''}" data-k="s" data-i="${i}">${esc(a.l)}</button>`).join('');
+}
+function tickSeek() {
+  if (seekDrag || !(state.dur > 0)) return;
+  const p = curPos();
+  $('seek').value = Math.round((p / state.dur) * 1000);
+  $('posT').textContent = fmt(p); $('durT').textContent = '-' + fmt(state.dur - p);
+}
+setInterval(() => { if (state.playing && $('playCard').style.display !== 'none') tickSeek(); }, 500);
+$('seek').addEventListener('input', () => {
+  seekDrag = true;
+  const p = ($('seek').value / 1000) * (state.dur || 0);
+  $('posT').textContent = fmt(p); $('durT').textContent = '-' + fmt((state.dur || 0) - p);
+});
+$('seek').addEventListener('change', () => {
+  const to = Math.round(($('seek').value / 1000) * (state.dur || 0));
+  seekDrag = false; posBase = to; posAt = Date.now();
+  buzz(); send({ t: 'seek', to }); toast('⏩ ' + fmt(to));
+});
+function seekBy(sec) {
+  if (!(state.dur > 0)) return;
+  buzz(); send({ t: 'seek', by: sec * 1000 });
+  posBase = Math.max(0, Math.min(state.dur, curPos() + sec * 1000)); posAt = Date.now(); tickSeek();
+}
+['audChips', 'subChips'].forEach((id) => $(id).addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  buzz(); send({ t: 'track', k: b.dataset.k, i: +b.dataset.i });
+  b.parentNode.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b));
+}));
+function nextEp() { buzz(); send({ t: 'ctl', a: 'next' }); toast('⏭ Siguiente episodio'); }
+
+let eps = [], epSeason = null;
+async function openEps() {
+  if (!transport) return;
+  $('epsModal').classList.add('on');
+  $('epsList').innerHTML = '<div class="muted">' + L('Cargando episodios…') + '</div>';
+  try {
+    const r = await transport.request('GET', '/api/eps');
+    const j = (r.ok && r.json) || {};
+    eps = j.items || [];
+    $('epsTitle').textContent = j.name || L('Episodios');
+    const cur = eps.find((e) => e.c);
+    epSeason = cur ? cur.s : (eps[0] ? eps[0].s : null);
+    renderEps();
+  } catch (e) { $('epsList').innerHTML = '<div class="muted">' + L('No se pudo contactar la TV') + '</div>'; }
+}
+function renderEps() {
+  const seasons = [...new Set(eps.map((e) => e.s))];
+  $('epsSeasons').innerHTML = seasons.length > 1 ? seasons.map((s) =>
+    `<button class="chip${s === epSeason ? ' on' : ''}" data-s="${s}">${esc(tx('Temporada ' + s))}</button>`).join('') : '';
+  const list = eps.filter((e) => e.s === epSeason);
+  $('epsList').innerHTML = list.length ? list.map((e) =>
+    `<button class="item${e.c ? ' cur' : ''}" data-u="${esc(e.u)}"><span class="n">${e.n}</span>` +
+    `<span style="flex:1;min-width:0"><div class="nm">${esc(e.t || tx('Episodio ' + e.n))}</div>` +
+    (e.w ? `<div class="g">✓ ${L('Visto')}</div>` : '') + `</span><span>${e.c ? '▶' : ''}</span></button>`).join('')
+    : '<div class="muted">' + L('No hay episodios para mostrar.') + '</div>';
+}
+$('epsSeasons').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; epSeason = +b.dataset.s; renderEps(); });
+$('epsList').addEventListener('click', (e) => {
+  const b = e.target.closest('.item'); if (!b) return;
+  buzz(); send({ t: 'ep', u: b.dataset.u }); toast('▶ Reproduciendo en la TV'); closeEps();
+});
+function closeEps() { $('epsModal').classList.remove('on'); }
+
+// ---------------------------------------------------------------- salud de canales (avance en vivo)
+let healthAsked = 0;
+function renderHealth() {
+  const h = state.health, info = $('healthInfo'), btn = $('healthBtn'), bar = $('healthBar');
+  if (h) {
+    info.textContent = h.n ? tx('Revisando ' + h.d + ' de ' + h.n + ' canales…') : L('Revisando canales…');
+    bar.parentNode.style.display = ''; bar.style.width = (h.n ? Math.round((h.d / h.n) * 100) : 0) + '%';
+    btn.disabled = true; btn.style.opacity = .5;
+    return;
+  }
+  bar.parentNode.style.display = 'none';
+  btn.disabled = false; btn.style.opacity = '';
+  if (Date.now() - healthAsked < 8000) { info.textContent = L('Empezando la revisión…'); return; }
+  info.textContent = state.healthMsg ? L('Última revisión:') + ' ' + state.healthMsg : '';
+}
+function checkHealth() {
+  if (state.health) { toast('La TV ya está revisando los canales'); return; }
+  buzz(); send({ t: 'health' }); healthAsked = Date.now();
+  toast('🩺 La TV está revisando los canales…'); renderHealth();
+}
+
+// ---------------------------------------------------------------- recientes y destacados
+let events = [];
+function renderRecents() {
+  const rec = channels.filter((c) => c.r).sort((a, b) => a.r - b.r).slice(0, 8);
+  $('recentBox').style.display = rec.length ? '' : 'none';
+  $('recentChips').innerHTML = rec.map((c) => `<button class="chip" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+}
+$('recentChips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  buzz(); send({ t: 'play', id: b.dataset.id }); toast('▶ Cambiando de canal');
+});
+function renderEvents() {
+  $('evBox').style.display = events.length ? '' : 'none';
+  $('evList').innerHTML = events.map((v) =>
+    `<div class="ecard" data-id="${esc(v.id)}"><div class="ei" style="${v.img ? `background-image:url('${esc(v.img).replace(/'/g, '%27')}')` : ''}">` +
+    (v.live ? `<span class="eb live">● ${L('EN VIVO')}</span>` : v.when ? `<span class="eb">${esc(v.when)}</span>` : '') +
+    (v.sp ? `<span class="eb sp">${esc(v.spn ? tx('Patrocinado · ' + v.spn) : L('Patrocinado'))}</span>` : '') + `</div>` +
+    `<div class="et">${esc(v.name)}</div><div class="ea"><button class="chip p" data-a="play">▶ ${L('Ver en TV')}</button>` +
+    (v.soon ? `<button class="chip${v.rem ? ' on' : ''}" data-a="rem">${v.rem ? '🔔' : '🔕'}</button>` : '') + `</div></div>`
+  ).join('');
+}
+$('evList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]'); const c = e.target.closest('.ecard'); if (!c) return;
+  const id = c.dataset.id;
+  if (b && b.dataset.a === 'rem') {
+    buzz(); send({ t: 'remind', id });
+    const ev = events.find((x) => x.id === id);
+    toast(ev && ev.rem ? '🔕 Recordatorio quitado' : '🔔 La TV te avisará cuando empiece');
+    return;
+  }
+  buzz(); send({ t: 'play', id }); toast('▶ Reproduciendo en la TV');
+});
 
 function renderGroups() {
   const groups = [...new Set(channels.map((c) => c.g))].slice(0, 40);
@@ -190,6 +354,7 @@ function renderGroups() {
     box.appendChild(b);
   };
   mk(L('Todos'), ''); mk(L('⭐ Favoritos'), '__fav');
+  if (channels.some((c) => c.r)) mk(L('🕘 Recientes'), '__recent');
   groups.forEach((g) => mk(g, g));
 }
 
@@ -204,6 +369,7 @@ function renderList(onlyHighlight) {
   const q = norm($('q').value);
   let items = channels;
   if (group === '__fav') items = items.filter((c) => c.f);
+  else if (group === '__recent') items = items.filter((c) => c.r).sort((a, b) => a.r - b.r);
   else if (group) items = items.filter((c) => c.g === group);
   if (q) items = items.filter((c) => norm(c.name).includes(q) || String(c.n) === q);
   if (!channels.length) { box.innerHTML = '<div class="muted">' + L('La TV aún no tiene canales. Agrega desde World IPTV o envía una lista.') + '</div>'; return; }
@@ -294,6 +460,41 @@ function sleepIn(min) { send({ t: 'sleep', min }); toast(min ? `⏾ Apagado en $
   });
   pad.addEventListener('pointercancel', stop);
 })();
+
+// Touchpad: una superficie grande; deslizar mueve (un paso cada poco recorrido), tocar = OK, mantener = Atrás.
+(function setupTouchpad() {
+  const tp = $('tpad');
+  let ax = 0, ay = 0, moved = false, t0 = 0, longT = null, done = false;
+  const STEP = 46;
+  tp.addEventListener('pointerdown', (e) => {
+    try { tp.setPointerCapture(e.pointerId); } catch (err) {}
+    ax = e.clientX; ay = e.clientY; moved = false; done = false; t0 = Date.now();
+    tp.classList.add('on');
+    longT = setTimeout(() => { if (!moved) { done = true; key('back'); } }, 650);
+  });
+  tp.addEventListener('pointermove', (e) => {
+    if (done || !tp.classList.contains('on')) return;
+    const dx = e.clientX - ax, dy = e.clientY - ay;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < STEP) return;
+    moved = true; clearTimeout(longT);
+    if (Math.abs(dx) > Math.abs(dy)) key(dx > 0 ? 'right' : 'left'); else key(dy > 0 ? 'down' : 'up');
+    ax = e.clientX; ay = e.clientY;
+  });
+  const end = () => {
+    clearTimeout(longT); tp.classList.remove('on');
+    if (!moved && !done && Date.now() - t0 < 600) key('ok');
+    done = true;
+  };
+  tp.addEventListener('pointerup', end);
+  tp.addEventListener('pointercancel', () => { clearTimeout(longT); tp.classList.remove('on'); done = true; });
+})();
+function setPadMode(m) {
+  store.set('sc_pad', m);
+  $('pad').style.display = m === 'touch' ? 'none' : '';
+  $('tpad').style.display = m === 'touch' ? '' : 'none';
+  document.querySelectorAll('#padMode .chip').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+}
+setPadMode(store.get('sc_pad', 'dpad'));
 
 function toggleKeypad() {
   const k = $('keypad');
@@ -437,7 +638,7 @@ function sendMedia(input, kind) {
     const f = list[i];
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/media?pin=' + encodeURIComponent(transport.pin) + '&kind=' + kind + '&idx=' + i +
-      '&total=' + list.length + '&name=' + encodeURIComponent(f.name || ''));
+      '&total=' + list.length + '&name=' + encodeURIComponent(f.name || '') + '&dev=' + encodeURIComponent(devId));
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) show(i, Math.round((e.loaded / e.total) * 100)); };
     xhr.onload = () => {
       if (xhr.status === 200) { i++; next(); return; }
