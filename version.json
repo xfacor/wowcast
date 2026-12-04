@@ -1,5 +1,5 @@
 {
-  "versionCode": 116,
+  "versionCode": 117,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Nuevo: más funciones en el mando del móvil y salvapantallas renovado"
+  "notes": "Corregido: al volver a escanear el código se puede pedir permiso otra vez en la TV"
 }
