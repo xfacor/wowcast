@@ -20,6 +20,8 @@ let group = '';
 let transport = null;
 let pendingShare = null;
 // Id aleatorio de este móvil: la TV lo usa para recordar que ya lo aceptaste (no identifica a nadie).
+// Al pasar del mando por internet al de la Wi-Fi (otra dirección), el id viaja en el enlace para que sea el mismo móvil.
+(() => { const d = new URLSearchParams(location.search).get('dev'); if (d && /^d[0-9a-z]{8,40}$/.test(d)) store.set('sc_dev', d); })();
 const devId = store.get('sc_dev', null) || (() => {
   const id = 'd' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
   store.set('sc_dev', id); return id;
@@ -68,9 +70,16 @@ class BaseTransport {
     this.poll();
   }
   async poll() {
+    await this.pollOnce();
+    setTimeout(() => this.poll(), this.label === 'Wi-Fi' ? 2000 : 3000);
+  }
+  /** «Reintentar ahora». */
+  retry() { this.pollOnce(); }
+  async pollOnce() {
     try {
       const r = await this.request('GET', '/api/state');
       setApproval(r);
+      setOffline(r.ok || r.status === 401 || (r.json && r.json.denied) ? null : r.status === 403 ? 'pin' : 'off');
       if (r.ok) {
         setConn('on', this.label === 'Wi-Fi' ? 'Conectado · Wi-Fi' : 'Conectado · internet'); onMessage(r.json);
         // Recién aceptado en la TV: se saluda y se pide la lista.
@@ -80,8 +89,7 @@ class BaseTransport {
       else if (r.status === 403 && r.json && r.json.denied) setConn('', 'La TV no aceptó este móvil');
       else if (r.status === 403) setConn('', 'PIN incorrecto');
       else if (r.status === 429) setConn('', 'Bloqueado 5 min');
-    } catch (e) { setConn('', this.tvOn === false ? 'La TV no está conectada' : 'TV no responde'); }
-    setTimeout(() => this.poll(), this.label === 'Wi-Fi' ? 2000 : 3000);
+    } catch (e) { setConn('', this.tvOn === false ? 'La TV no está conectada' : 'TV no responde'); setOffline('off'); }
   }
   async send(msg) {
     const full = Object.assign({ mid: Math.random().toString(36).slice(2), dev: devId, name: devName }, msg);
@@ -90,7 +98,8 @@ class BaseTransport {
       setApproval(r);
       if (r.status === 401) { this.waiting = true; if (msg.t !== 'hello') toast('Primero acepta este móvil en la TV'); return; }
       if (r.status === 403 && r.json && r.json.denied) { toast('La TV no aceptó este móvil'); return; }
-      if (!r.ok) toast(r.status === 403 ? 'PIN incorrecto: vuelve a escanear el QR' : 'Error ' + r.status);
+      if (r.status === 403) { setOffline('pin'); toast('El PIN cambió: toca «Conectar con PIN»'); }
+      else if (!r.ok) toast('Error ' + r.status);
       if (msg.t === 'list' || msg.t === 'hello' || msg.t === 'remind') {
         const l = await this.request('GET', '/api/list');
         if (l.ok) onMessage(l.json);
@@ -137,7 +146,7 @@ class CloudTransport extends BaseTransport {
   async onFrame(t) {
     if (t[0] === '{') {
       const s = JSON.parse(t);
-      if (s.sys === 'tv') { this.tvOn = s.on; if (!s.on) setConn('', 'La TV no está conectada'); }
+      if (s.sys === 'tv') { this.tvOn = s.on; if (!s.on) { setConn('', 'La TV no está conectada'); setOffline('off'); } }
       return;
     }
     const f = t.split('|'); if (f.length < 4) return;
@@ -170,7 +179,11 @@ class CloudTransport extends BaseTransport {
     });
   }
   /** Enlace para abrir el mando por Wi-Fi (videos y fotos), si la TV lo incluyó en el QR. */
-  lanUrl() { return this.host && this.pin ? 'http://' + this.host + '/?pin=' + encodeURIComponent(this.pin) : null; }
+  lanUrl() { return this.host && this.pin ? 'http://' + this.host + '/?pin=' + encodeURIComponent(this.pin) + '&dev=' + devId : null; }
+  retry() {
+    if (this.ws) { try { this.ws.onclose = null; this.ws.close(); } catch (e) {} }
+    this.ws = null; this.connect(); this.pollOnce();
+  }
 }
 
 // ---------------------------------------------------------------- mensajes de la TV
@@ -621,6 +634,59 @@ function sendM3uFile(input) {
   input.value = '';
 }
 
+// ---------------------------------------------------------------- sin conexión: reintentar o conectar con el PIN
+// El PIN solo sirve en la misma Wi-Fi que la TV: el móvil habla con la TV por la red de casa, sin pasar por internet.
+let offSince = 0, offKind = null;
+function setOffline(kind) {
+  const box = $('offNote'); if (!box) return;
+  if (!kind) { offSince = 0; offKind = null; box.style.display = 'none'; return; }
+  if (!offSince || offKind !== kind) offSince = Date.now();
+  offKind = kind;
+  // Se espera un poco antes de avisar (un corte de segundos se arregla solo).
+  if (kind === 'off' && Date.now() - offSince < 6000) return;
+  $('offText').textContent = L(kind === 'pin'
+    ? 'El PIN de la TV cambió (se generó un código nuevo). Escribe el PIN que aparece en la TV, en «Vincular móvil».'
+    : 'No hay conexión con la TV. Abre wowcast en la TV y revisa que tenga internet. Si en la TV se generó un código nuevo, conéctate con el PIN.');
+  box.style.display = '';
+}
+function retryNow() {
+  if (!transport) return;
+  buzz(); toast('Reconectando…'); offSince = Date.now();
+  transport.retry();
+}
+function tvHost() { return transport && (transport.lan ? location.host : transport.host); }
+function openPin(err) {
+  $('pinErr').textContent = err ? L(err) : '';
+  $('pinErr').style.display = err ? '' : 'none';
+  $('pinBox').value = '';
+  $('pinModal').classList.add('on');
+  setTimeout(() => $('pinBox').focus(), 150);
+}
+function closePin() { $('pinBox').blur(); $('pinModal').classList.remove('on'); }
+function connectPin(ev) {
+  if (ev) ev.preventDefault();
+  const pin = $('pinBox').value.replace(/\D/g, '');
+  if (!/^\d{6}$/.test(pin)) { openPin('El PIN tiene 6 números'); return; }
+  const host = tvHost();
+  if (!host || !/^[\w.-]+:\d+$/.test(host)) { openPin('No conozco la dirección de la TV en tu Wi-Fi. Escanea el código QR de la TV.'); return; }
+  buzz();
+  // En la Wi-Fi se abre el mando de la TV con el PIN nuevo; desde internet, además, se trae el enlace nuevo
+  // (relink) y se vuelve a wowcast.app para seguir funcionando también fuera de casa.
+  location.href = 'http://' + host + '/?pin=' + pin + '&dev=' + devId + (transport.lan ? '' : '&relink=1');
+}
+// Página de la TV abierta con «relink»: pide el enlace nuevo (cuando la TV acepte este móvil) y vuelve a wowcast.app.
+async function relink() {
+  toast('Conectando con la TV…');
+  for (;;) {
+    try {
+      const r = await transport.request('GET', '/api/pair');
+      if (r.ok && r.json && /^https:\/\/wowcast\.app\/m\/#r=[0-9a-f]{32}&/.test(r.json.url || '')) { location.replace(r.json.url); return; }
+      if (r.status === 403 && !(r.json && r.json.denied)) { location.replace('https://wowcast.app/m/?pinerr=1'); return; }
+    } catch (e) {}
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+}
+
 // ---------------------------------------------------------------- videos y fotos del móvil (solo Wi-Fi)
 let mediaBusy = false;
 function sendMedia(input, kind) {
@@ -754,6 +820,8 @@ async function boot() {
     return;
   }
   $('app').style.display = ''; $('nav').style.display = '';
+  if (params.has('pinerr')) { history.replaceState(null, '', location.pathname); setTimeout(() => openPin('PIN incorrecto. Revisa el que aparece en la TV.'), 300); }
+  if (isLocal && params.has('relink')) relink();
   await transport.start();
   send({ t: 'list' });
   if (pendingShare) {

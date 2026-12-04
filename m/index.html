@@ -135,6 +135,12 @@
 </section>
 
 <main id="app" style="display:none">
+  <div class="card notice" id="offNote" style="display:none;flex-wrap:wrap"><svg class="ic"><use href="#i-wifi"/></svg><span id="offText" style="flex:1;min-width:0"></span>
+    <div class="row" style="width:100%;margin-top:4px">
+      <button class="btn" onclick="retryNow()"><svg class="ic"><use href="#i-refresh-cw"/></svg>Reintentar ahora</button>
+      <button class="btn p" onclick="openPin()"><svg class="ic"><use href="#i-hash"/></svg>Conectar con PIN</button>
+    </div>
+  </div>
   <div class="card notice" id="approveNote" style="display:none"><svg class="ic"><use href="#i-tv"/></svg><span>En la TV aparece un aviso: pulsa «Permitir» para usar este móvil como mando.</span><button class="chip" id="askBtn" style="display:none;flex:none" onclick="askPermission()">Pedir permiso otra vez</button></div>
   <div class="now" id="now">
     <div class="num" id="nowNum">–</div>
@@ -289,6 +295,20 @@
       <div class="row">
         <button type="button" class="btn" onclick="closeVoice()">Cancelar</button>
         <button type="submit" class="btn p">Enviar a la TV</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="modal" id="pinModal" onclick="if(event.target===this)closePin()">
+  <div class="sheet">
+    <h3>Conectar con PIN</h3>
+    <div class="muted">Escribe el PIN de 6 números que aparece en la TV, en «Vincular móvil». El móvil tiene que estar en la misma Wi-Fi que la TV.</div>
+    <form onsubmit="connectPin(event)">
+      <input id="pinBox" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="margin-top:12px;font-size:24px;letter-spacing:6px;text-align:center">
+      <div class="muted" id="pinErr" style="display:none;color:#ff8a8a;margin-top:8px"></div>
+      <div class="row">
+        <button type="button" class="btn" onclick="closePin()">Cancelar</button>
+        <button type="submit" class="btn p">Conectar</button>
       </div>
     </form>
   </div>
