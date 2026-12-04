@@ -1,5 +1,5 @@
 // Service worker mínimo: permite instalar la web como app (y recibir "Compartir").
-const CACHE = 'wow-remote-v18';
+const CACHE = 'wow-remote-v19';
 const ASSETS = ['./', './index.html', './i18n.js', './app.js', './manifest.webmanifest', './icon-192.png', './logo.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

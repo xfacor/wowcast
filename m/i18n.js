@@ -63,7 +63,8 @@ const EN = {
   'Acepta este móvil en la TV': 'Accept this phone on the TV', 'La TV no aceptó este móvil': 'The TV didn\'t accept this phone',
   'Primero acepta este móvil en la TV': 'First accept this phone on the TV',
   'En la TV aparece un aviso: pulsa «Permitir» para usar este móvil como mando.': 'A message appears on the TV: press “Allow” to use this phone as a remote.',
-  'La TV no aceptó este móvil. Si fue un error, espera unos minutos y vuelve a abrir esta página.': 'The TV didn\'t accept this phone. If that was a mistake, wait a few minutes and open this page again.',
+  'La TV no aceptó este móvil. Si fue un error, vuelve a pedir permiso.': 'The TV didn\'t accept this phone. If that was a mistake, ask again.',
+  'Pedir permiso otra vez': 'Ask again', 'Mira la TV: aparecerá la pregunta': 'Look at the TV: the question will appear',
   'Audio': 'Audio', 'Subtítulos': 'Subtitles', 'Desactivados': 'Off', 'Episodios': 'Episodes', 'Siguiente episodio': 'Next episode',
   '⏭ Siguiente episodio': '⏭ Next episode', 'Cargando episodios…': 'Loading episodes…', 'Visto': 'Watched', 'No hay episodios para mostrar.': 'No episodes to show.',
   'Revisando canales…': 'Checking channels…', 'Empezando la revisión…': 'Starting the check…', 'Última revisión:': 'Last check:',
@@ -97,6 +98,7 @@ function tx(s) {
   if ((m = s.match(/^(\d+) canales$/))) return m[1] + ' channels';
   if ((m = s.match(/^Revisando (\d+) de (\d+) canales…$/))) return 'Checking ' + m[1] + ' of ' + m[2] + ' channels…';
   if ((m = s.match(/^Temporada (.+)$/))) return 'Season ' + m[1];
+  if ((m = s.match(/^Podrás pedirlo otra vez en (\d+) s$/))) return 'You can ask again in ' + m[1] + ' s';
   if ((m = s.match(/^Episodio (.+)$/))) return 'Episode ' + m[1];
   if ((m = s.match(/^Patrocinado · (.+)$/))) return 'Sponsored · ' + m[1];
   if ((m = s.match(/^… y (\d+) más\. Usa la búsqueda\.$/))) return '… and ' + m[1] + ' more. Use search.';

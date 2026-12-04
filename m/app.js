@@ -104,7 +104,7 @@ class BaseTransport {
 class LocalTransport extends BaseTransport {
   constructor(pin) { super(); this.pin = pin; this.label = 'Wi-Fi'; this.lan = true; }
   async request(m, p, q = {}, body = null) {
-    const qs = new URLSearchParams(Object.assign({ pin: this.pin, dev: devId, name: devName }, q)).toString();
+    const qs = new URLSearchParams(Object.assign({ pin: this.pin, dev: devId, name: devName }, askAgain ? { ask: '1' } : {}, q)).toString();
     const opt = { method: m, cache: 'no-store' };
     if (body != null) { opt.headers = { 'Content-Type': 'application/json' }; opt.body = typeof body === 'string' ? body : JSON.stringify(body); }
     const r = await fetch(p + '?' + qs, opt);
@@ -160,7 +160,7 @@ class CloudTransport extends BaseTransport {
     const q = rid();
     const body = typeof b === 'string' ? JSON.parse(b) : b;
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, new TextEncoder().encode(JSON.stringify({ q, m, p, a, b: body, d: devId, n: devName }))));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, new TextEncoder().encode(JSON.stringify({ q, m, p, a, b: body, d: devId, n: devName, ask: askAgain ? 1 : 0 }))));
     const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
     const enc = b64e(all), size = 200000, n = Math.ceil(enc.length / size), id = rid();
     for (let i = 0; i < n; i++) this.ws.send(id + '|' + i + '|' + n + '|' + enc.slice(i * size, (i + 1) * size));
@@ -180,13 +180,26 @@ function onMessage(m) {
 }
 
 // Aviso «acepta este móvil en la TV» (cada móvil nuevo se acepta una vez).
+// askAgain: este móvil pide permiso a propósito (al abrir el enlace del QR o con «Pedir permiso otra vez»);
+// si la TV lo rechazó, solo así vuelve a salir la pregunta en la TV.
+let askAgain = true, askWait = 0;
 function setApproval(r) {
-  const box = $('approveNote'); if (!box) return;
-  const denied = r && r.status === 403 && r.json && r.json.denied;
-  box.style.display = r && (r.status === 401 || denied) ? '' : 'none';
-  if (r && (r.status === 401 || denied)) box.querySelector('span').textContent = L(denied
-    ? 'La TV no aceptó este móvil. Si fue un error, espera unos minutos y vuelve a abrir esta página.'
-    : 'En la TV aparece un aviso: pulsa «Permitir» para usar este móvil como mando.');
+  const box = $('approveNote'); if (!box || !r) return;
+  const denied = r.status === 403 && r.json && r.json.denied;
+  if (r.ok || r.status === 401 || denied) askAgain = false;
+  box.style.display = r.status === 401 || denied ? '' : 'none';
+  $('askBtn').style.display = denied ? '' : 'none';
+  if (r.status === 401) box.querySelector('span').textContent = L('En la TV aparece un aviso: pulsa «Permitir» para usar este móvil como mando.');
+  if (denied) {
+    askWait = Date.now() + (r.json.wait || 0) * 1000;
+    box.querySelector('span').textContent = L('La TV no aceptó este móvil. Si fue un error, vuelve a pedir permiso.');
+  }
+}
+function askPermission() {
+  const left = Math.ceil((askWait - Date.now()) / 1000);
+  if (left > 0) { toast(tx('Podrás pedirlo otra vez en ' + left + ' s')); return; }
+  askAgain = true; buzz(); toast('Mira la TV: aparecerá la pregunta');
+  if (transport) transport.send({ t: 'hello' });
 }
 
 function renderState() {
