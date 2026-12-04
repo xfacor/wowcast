@@ -65,6 +65,7 @@ const EN = {
   'En la TV aparece un aviso: pulsa «Permitir» para usar este móvil como mando.': 'A message appears on the TV: press “Allow” to use this phone as a remote.',
   'La TV no aceptó este móvil. Si fue un error, vuelve a pedir permiso.': 'The TV didn\'t accept this phone. If that was a mistake, ask again.',
   'Pedir permiso otra vez': 'Ask again',
+  'Enviar a la TV': 'Send to the TV',
   'Reintentar ahora': 'Retry now', 'El PIN cambió: toca «Conectar con PIN»': 'The PIN changed: tap “Connect with PIN”', 'Conectar con PIN': 'Connect with PIN', 'Conectar': 'Connect', 'Reconectando…': 'Reconnecting…', 'Conectando con la TV…': 'Connecting to the TV…',
   'El PIN de la TV cambió (se generó un código nuevo). Escribe el PIN que aparece en la TV, en «Vincular móvil».': 'The TV\'s PIN changed (a new code was generated). Enter the PIN shown on the TV under “Link phone”.',
   'No hay conexión con la TV. Abre wowcast en la TV y revisa que tenga internet. Si en la TV se generó un código nuevo, conéctate con el PIN.': 'No connection with the TV. Open wowcast on the TV and check it has internet. If a new code was generated on the TV, connect with the PIN.',
