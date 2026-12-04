@@ -1,5 +1,5 @@
 {
-  "versionCode": 117,
+  "versionCode": 118,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Corregido: al volver a escanear el código se puede pedir permiso otra vez en la TV"
+  "notes": "Nuevo: reconectar el mando del móvil con el PIN de la TV"
 }
