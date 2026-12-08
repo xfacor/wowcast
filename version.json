@@ -1,5 +1,5 @@
 {
-  "versionCode": 127,
+  "versionCode": 128,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Mejorado: Ir al directo en la pantalla de pausa"
+  "notes": "Mejorado: botones de la pausa en una sola fila"
 }
