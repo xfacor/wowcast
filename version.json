@@ -1,5 +1,5 @@
 {
-  "versionCode": 128,
+  "versionCode": 129,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Mejorado: botones de la pausa en una sola fila"
+  "notes": "Corregido: brillo del botón y aviso sobre la hora"
 }
