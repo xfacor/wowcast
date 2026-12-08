@@ -1,5 +1,5 @@
 {
-  "versionCode": 129,
+  "versionCode": 130,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Corregido: brillo del botón y aviso sobre la hora"
+  "notes": "Corregido: halo del botón Reanudar en la pausa"
 }
