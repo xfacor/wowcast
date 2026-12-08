@@ -1,5 +1,5 @@
 {
-  "versionCode": 130,
+  "versionCode": 131,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Corregido: halo del botón Reanudar en la pausa"
+  "notes": "Mejorado: desplazamiento suave en el inicio"
 }
