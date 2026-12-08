@@ -1,5 +1,5 @@
 {
-  "versionCode": 134,
+  "versionCode": 135,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Mejorado: informe de errores."
+  "notes": "Corregido: la app se cerraba al abrir en móviles"
 }
