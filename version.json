@@ -1,5 +1,5 @@
 {
-  "versionCode": 135,
+  "versionCode": 139,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Corregido: la app se cerraba al abrir en móviles"
+  "notes": "Eventos: enviar la categoría del canal"
 }
