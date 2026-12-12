@@ -1,5 +1,5 @@
 {
-  "versionCode": 139,
+  "versionCode": 147,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "Eventos: enviar la categoría del canal"
+  "notes": "App 136: cabecera nueva, retomar al abrir, subtítulos y salvapantallas en pausa"
 }
