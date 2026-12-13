@@ -1,5 +1,5 @@
 {
-  "versionCode": 147,
+  "versionCode": 148,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "App 136: cabecera nueva, retomar al abrir, subtítulos y salvapantallas en pausa"
+  "notes": "App: «En vivo» solo si el stream es en directo"
 }
