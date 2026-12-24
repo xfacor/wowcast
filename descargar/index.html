@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descargar wowcast · Google Play, Amazon Appstore y web</title>
+<meta name="description" content="Descarga wowcast: reproductor gratis para Fire TV, Google TV, Android y la web. Disponible en Google Play y en la Appstore de Amazon.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://wowcast.app/descargar/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="wowcast">
+<meta property="og:title" content="wowcast ya está en Google Play y Amazon Appstore">
+<meta property="og:description" content="Toca para descargarla en tu tienda. En iPhone y iPad, úsala en la web.">
+<meta property="og:url" content="https://wowcast.app/descargar/"><meta property="og:image" content="https://wowcast.app/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0a1020">
+<link rel="icon" href="../logo.svg">
+<script>
+(function(){
+  var PLAY="https://play.google.com/store/apps/details?id=com.wowcast.tv";
+  var AMZ="https://www.amazon.com/gp/mas/dl/android?p=com.wowcast.tv";
+  var WEB="https://web.wowcast.app/";
+  var ua=navigator.userAgent||"";
+  // ?todas muestra siempre los botones (para probar o compartir desde un ordenador)
+  if(/[?&]todas\b/.test(location.search)) return;
+  var dest=null;
+  if(/Silk\/|\bAFT[A-Z0-9]+|\bKF[A-Z]{2,6}\b|Kindle/.test(ua)) dest=AMZ;          // Fire TV, Fire tablet, Kindle
+  else if(/Android/i.test(ua)) dest=PLAY;                                          // Android y Google TV
+  else if(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)) dest=WEB; // iPhone, iPad
+  if(dest){ document.documentElement.className="go"; try{location.replace(dest);}catch(e){location.href=dest;} }
+})();
+</script>
+<style>
+body{margin:0;min-height:100vh;background:radial-gradient(80% 60% at 50% 30%,#14254a,#0a1020);color:#e8ebf2;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:40px 20px 50px;text-align:center}
+.logo{width:150px;max-width:45vw}h1{font-size:34px;margin:6px 0 2px;letter-spacing:-1px}h1 span{color:#f2552c}
+p{color:#9aa3b8;margin:6px auto}a{color:#ff6a1a}
+.wait{display:none;color:#ffb21a;font-weight:600}.go .wait{display:block}
+.stores{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;margin:24px 0 8px}
+.store{display:inline-flex;align-items:center;justify-content:center;height:52px;text-decoration:none}
+.store img{display:block;height:52px;width:auto}
+.store.gp img{height:78px;margin:-13px -11px}
+.store span{display:none;height:52px;align-items:center;padding:0 20px;border-radius:10px;background:#000;border:1px solid #a6a6a6;color:#fff;font-weight:600}
+.store.txt img{display:none}.store.txt span{display:inline-flex}
+.web{display:inline-flex;align-items:center;gap:8px;margin:12px 0 4px;padding:14px 26px;border-radius:999px;background:linear-gradient(135deg,#ffb21a,#ff6a1a 55%,#ff3b30);color:#141826;font-weight:700;text-decoration:none;box-shadow:0 10px 30px rgba(255,106,26,.35)}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px 18px;margin-top:22px;text-align:left}
+.card p{margin:4px 0;color:#c9cfdc;font-size:15px}.card b{color:#ffb21a}
+.foot{margin-top:26px;font-size:14px}.marks{font-size:12px;color:#6f7890;margin-top:10px}
+</style></head>
+<body><main>
+<img class="logo" src="../logo.svg" alt="wowcast">
+<h1>wow<span>cast</span></h1>
+<p>Tu TV, tus canales, tu móvil como mando.</p>
+<p class="wait">Abriendo tu tienda…</p>
+
+<div class="stores">
+  <a class="store gp" href="https://play.google.com/store/apps/details?id=com.wowcast.tv" rel="noopener"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/es-419_badge_web_generic.png" alt="Disponible en Google Play" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('txt')"><span>Disponible en Google Play</span></a>
+  <a class="store" href="https://www.amazon.com/gp/mas/dl/android?p=com.wowcast.tv" rel="noopener"><img src="https://images-na.ssl-images-amazon.com/images/G/01/mobile-apps/devportal2/res/images/amazon-appstore-badge-english-black.png" alt="Available at Amazon Appstore" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('txt')"><span>Amazon Appstore</span></a>
+</div>
+<a class="web" href="https://web.wowcast.app/" rel="noopener">▶ Usar en la web (iPhone, iPad y ordenador)</a>
+
+<div class="card">
+  <p><b>Fire TV y tablets Fire:</b> Amazon Appstore.</p>
+  <p><b>Google TV y móviles Android:</b> Google Play.</p>
+  <p><b>iPhone y iPad:</b> versión web, se puede añadir a la pantalla de inicio.</p>
+</div>
+
+<p class="foot"><a href="../">Más información en wowcast.app</a></p>
+<p class="marks">Google Play y el logotipo de Google Play son marcas de Google LLC. Amazon, Appstore y sus logotipos son marcas de Amazon.com, Inc. o sus filiales.</p>
+</main></body></html>
