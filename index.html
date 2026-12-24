@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>wowcast · Reproductor para Fire TV, Google TV y Android</title>
-<meta name="description" content="wowcast: reproductor IPTV gratis para Fire TV, Google TV y Android. Usa tu móvil como mando. Código Downloader 3396108.">
+<meta name="description" content="wowcast: reproductor IPTV gratis para Fire TV, Google TV y Android. Usa tu móvil como mando. Disponible en Google Play y en la Appstore de Amazon.">
 <link rel="canonical" href="https://wowcast.app/">
 <link rel="alternate" hreflang="es" href="https://wowcast.app/"><link rel="alternate" hreflang="en" href="https://wowcast.app/en/"><link rel="alternate" hreflang="x-default" href="https://wowcast.app/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="wowcast">
@@ -20,12 +20,20 @@ p{color:#9aa3b8;margin:6px auto;max-width:560px}a{color:#ff6a1a}
 .ver{font-size:13px}
 .cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:30px;text-align:left}
 .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px 18px}
-.card h3{margin:0 0 6px;font-size:17px;color:#ffb21a}.card ol{margin:6px 0 0;padding-left:20px;color:#c9cfdc}.card li{margin:4px 0}
+.card p{margin:4px 0 2px;max-width:none;color:#c9cfdc;font-size:15px}.card h3{margin:0 0 6px;font-size:17px;color:#ffb21a}.card ol{margin:6px 0 0;padding-left:20px;color:#c9cfdc}.card li{margin:4px 0}
 code{background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px;color:#fff;font-size:15px;word-break:break-all}
 .foot{margin-top:30px;font-size:14px}
 .lang{position:absolute;top:14px;right:16px;font-size:14px}
 code.big{font-size:20px;font-weight:700;letter-spacing:1px;color:#ffb21a}small{color:#9aa3b8}
 .code{margin:14px auto 0;display:inline-block;padding:10px 18px;border-radius:14px;border:1px dashed rgba(255,178,26,.5);color:#c9cfdc}.code b{color:#ffb21a;font-size:22px;letter-spacing:2px}
+.stores{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;margin:24px 0 4px}
+.store{display:inline-flex;align-items:center;justify-content:center;height:52px;text-decoration:none}
+.store img{display:block;height:52px;width:auto}
+.store.gp img{height:78px;margin:-13px -11px}
+.store span{display:none;height:52px;align-items:center;padding:0 20px;border-radius:10px;background:#000;border:1px solid #a6a6a6;color:#fff;font-weight:600}
+.store.txt img{display:none}.store.txt span{display:inline-flex}
+.alt{font-size:14px;margin-top:18px}
+.marks{font-size:12px;color:#6f7890;margin-top:10px}
 </style></head>
 <body><a class="lang" href="en/" hreflang="en" lang="en">English</a><main>
 <img class="logo" src="logo.svg" alt="wowcast">
@@ -33,6 +41,11 @@ code.big{font-size:20px;font-weight:700;letter-spacing:1px;color:#ffb21a}small{c
 <p>Tu TV, tus canales, tu móvil como mando. Reproductor para Fire TV, Google TV, móviles y tablets.</p>
 <p>Your TV, your channels, your phone as the remote.</p>
 
+<div class="stores">
+  <a class="store gp" href="https://play.google.com/store/apps/details?id=com.wowcast.tv" rel="noopener"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/es-419_badge_web_generic.png" alt="Disponible en Google Play" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('txt')"><span>Disponible en Google Play</span></a>
+  <a class="store" href="https://www.amazon.com/gp/mas/dl/android?p=com.wowcast.tv" rel="noopener"><img src="https://images-na.ssl-images-amazon.com/images/G/01/mobile-apps/devportal2/res/images/amazon-appstore-badge-english-black.png" alt="Available at Amazon Appstore" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('txt')"><span>Amazon Appstore</span></a>
+</div>
+<p class="alt">¿Prefieres instalarla sin tienda? Descárgala directamente:</p>
 <a class="dl" href="wowcast.apk" download>⬇ Descargar para Android / Fire TV</a>
 <div class="ver" id="ver">Download for Android / Fire TV</div>
 <div class="code">Código para la app Downloader · Downloader code: <b>3396108</b></div>
@@ -40,6 +53,7 @@ code.big{font-size:20px;font-weight:700;letter-spacing:1px;color:#ffb21a}small{c
 <div class="cards">
   <div class="card">
     <h3>📺 Fire TV / Fire Stick</h3>
+    <p><b>Lo más fácil:</b> busca <b>wowcast</b> en la Appstore de Amazon de tu Fire TV, o toca el botón de Amazon de arriba. Si prefieres la versión directa:</p>
     <ol>
       <li>En la tienda de Amazon instala la app gratuita <b>Downloader</b>.</li>
       <li>Ve a <b>Configuración → Mi Fire TV → Opciones de desarrollador → Instalar apps desconocidas</b> y activa <b>Downloader</b>.</li>
@@ -49,13 +63,15 @@ code.big{font-size:20px;font-weight:700;letter-spacing:1px;color:#ffb21a}small{c
   </div>
   <div class="card">
     <h3>📱 Móvil o tablet Android</h3>
+    <p><b>Lo más fácil:</b> instálala desde <b>Google Play</b> con el botón de arriba. Si prefieres la versión directa:</p>
     <ol>
-      <li>Toca el botón naranja de arriba.</li>
+      <li>Toca el botón naranja «Descargar».</li>
       <li>Abre el archivo descargado y permite <b>instalar apps de esta fuente</b> si te lo pide.</li>
     </ol>
   </div>
   <div class="card">
     <h3>🖥️ Google TV / Android TV</h3>
+    <p><b>Lo más fácil:</b> busca <b>wowcast</b> en <b>Google Play</b> desde tu TV. Si prefieres la versión directa:</p>
     <ol>
       <li>Instala <b>Downloader</b> desde Google Play y permite que instale apps desconocidas (Ajustes → Sistema → Opciones para desarrolladores, o Ajustes → Apps → Seguridad).</li>
       <li>En Downloader escribe el código <code class="big">3396108</code> e instala.</li>
@@ -64,12 +80,14 @@ code.big{font-size:20px;font-weight:700;letter-spacing:1px;color:#ffb21a}small{c
   <div class="card">
     <h3>🔄 Actualizaciones</h3>
     <ol>
-      <li>No hace falta volver aquí: cuando haya una versión nueva, la app te avisa en el inicio y se actualiza con un botón.</li>
+      <li>Si la instalaste desde Google Play o la Appstore de Amazon, la tienda la actualiza.</li>
+      <li>Si usas la versión directa, no hace falta volver aquí: cuando haya una versión nueva, la app te avisa en el inicio y se actualiza con un botón.</li>
     </ol>
   </div>
 </div>
 
 <p class="foot">wowcast es un reproductor: no incluye ni vende canales. · <a href="patrocinadores.html">Anúnciate</a> · <a href="en/sponsors.html" lang="en">Advertise</a> · <a href="privacy.html">Privacidad · Privacy</a> · <a href="mailto:contacto@wowcast.app">contacto@wowcast.app</a></p>
+<p class="marks">Google Play y el logotipo de Google Play son marcas de Google LLC. Amazon, Appstore y sus logotipos son marcas de Amazon.com, Inc. o sus filiales.</p>
 </main>
 <script>
 fetch('version.json', {cache: 'no-store'}).then(r => r.json()).then(v => {
