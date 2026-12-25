@@ -34,6 +34,7 @@ code.big{font-size:20px;font-weight:700;letter-spacing:1px;color:#ffb21a}small{c
 .store.txt img{display:none}.store.txt span{display:inline-flex}
 .alt{font-size:14px;margin-top:18px}
 .marks{font-size:12px;color:#6f7890;margin-top:10px}
+.sha{max-width:560px;margin:12px auto 0;font-size:12px;color:#c9cfdc;text-align:left}.sha summary{cursor:pointer;text-align:center;color:#c9cfdc}.sha p{margin:8px 0}.sha code{word-break:break-all;font-size:11px}
 </style></head>
 <body><a class="lang" href="en/" hreflang="en" lang="en">English</a><main>
 <img class="logo" src="logo.svg" alt="wowcast">
@@ -48,6 +49,12 @@ code.big{font-size:20px;font-weight:700;letter-spacing:1px;color:#ffb21a}small{c
 <p class="alt">¿Prefieres instalarla sin tienda? Descárgala directamente:</p>
 <a class="dl" href="wowcast.apk" download>⬇ Descargar para Android / Fire TV</a>
 <div class="ver" id="ver">Download for Android / Fire TV</div>
+<details class="sha"><summary>Comprobar que el archivo es el original</summary>
+<p>Huella SHA-256 de <code>wowcast.apk</code> (versión <span id="apk-ver">1.0.148</span>):<br><code id="apk-sha">a6e46678d5e16e78ba63b006c014a126d87014c3672ebc354b168c5b1c13d146</code></p>
+<p>En un ordenador, compárala con la del archivo que descargaste:<br>Windows: <code>certutil -hashfile wowcast.apk SHA256</code><br>Mac o Linux: <code>shasum -a 256 wowcast.apk</code></p>
+<p>Todas las versiones de wowcast van firmadas con el mismo certificado, de huella SHA-256 <code>A1:9F:0C:F6:8C:4A:61:45:B2:08:24:4E:C5:0C:17:8D:6D:B3:F2:4A:54:A6:1D:A1:CD:7B:14:14:54:CB:24:82</code>. Puedes verla con <code>keytool -printcert -jarfile wowcast.apk</code>.</p>
+<p>Si algo no coincide, no lo instales y escríbenos a <a href="mailto:contacto@wowcast.app">contacto@wowcast.app</a>.</p>
+</details>
 <div class="code">Código para la app Downloader · Downloader code: <b>3396108</b></div>
 
 <div class="cards">
