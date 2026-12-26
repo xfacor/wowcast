@@ -1,5 +1,6 @@
 {
-  "versionCode": 148,
+  "versionCode": 156,
   "apkUrl": "https://wowcast.app/wowcast.apk",
-  "notes": "App: «En vivo» solo si el stream es en directo"
+  "notes": "Mejoras y estabilidad",
+  "sha256": "213678bb6536371e25b01aa589a430b19b34a8db368490fc41f9d67bbb4a86f4"
 }
