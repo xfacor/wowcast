@@ -36,6 +36,7 @@ const EN = {
   '. El enlace se detecta solo.': '. The link is detected automatically.', 'Usar enlace': 'Use link', 'Editar canal': 'Edit channel',
   'Nombre': 'Name', 'Grupo': 'Group', '⤒ Al inicio': '⤒ To top', '↑ Subir': '↑ Up', '↓ Bajar': '↓ Down', 'Eliminar': 'Delete', 'Cerrar': 'Close',
   // Campos
+  'Ver en cuadrícula': 'Grid view', 'Ver en lista': 'List view', 'Borrar búsqueda': 'Clear search', 'Quitar filtro': 'Remove filter',
   'Buscar canal…': 'Search channel…', 'Nombre (opcional)': 'Name (optional)', 'Di o escribe un canal…': 'Say or type a channel…',
   'Mantén pulsado aquí → Pegar': 'Long-press here → Paste', 'Nombre del canal': 'Channel name',
   // Estado y avisos
@@ -123,6 +124,7 @@ function translatePage() {
     const raw = n.nodeValue; const t = raw.trim();
     if (t && EN[t] != null) n.nodeValue = raw.replace(t, EN[t]);
   });
+  document.querySelectorAll('[aria-label]').forEach((el) => { const p = el.getAttribute('aria-label'); if (EN[p] != null) el.setAttribute('aria-label', EN[p]); });
   document.querySelectorAll('[placeholder]').forEach((el) => { const p = el.getAttribute('placeholder'); if (EN[p] != null) el.setAttribute('placeholder', EN[p]); });
   document.title = L(document.title);
 }

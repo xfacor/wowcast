@@ -382,14 +382,79 @@ function renderGroups() {
   mk(L('Todos'), ''); mk(L('⭐ Favoritos'), '__fav');
   if (channels.some((c) => c.r)) mk(L('🕘 Recientes'), '__recent');
   groups.forEach((g) => mk(g, g));
+  renderGroupNow();
 }
+// Mientras se busca, las categorías se esconden; si había una elegida, queda una sola píldora para quitarla.
+function renderGroupNow() {
+  const box = $('groupNow');
+  const label = group === '__fav' ? L('⭐ Favoritos') : group === '__recent' ? L('🕘 Recientes') : group;
+  box.classList.toggle('has', !!group);
+  box.innerHTML = group ? `<button class="chip on" type="button" aria-label="${esc(L('Quitar filtro'))}">${esc(label)} ✕</button>` : '';
+}
+$('groupNow').addEventListener('pointerdown', (e) => e.preventDefault()); // que el teclado no se cierre
+$('groupNow').addEventListener('click', (e) => { if (!e.target.closest('.chip')) return; group = ''; renderGroups(); renderList(); });
+function setSearching() {
+  const q = $('q');
+  $('qClear').style.display = q.value ? '' : 'none';
+  $('t-channels').classList.toggle('searching', document.activeElement === q || q.value.trim() !== '');
+}
+$('q').addEventListener('focus', setSearching);
+$('q').addEventListener('blur', () => setTimeout(setSearching, 0));
+$('q').addEventListener('input', setSearching);
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('q').blur(); });
+$('qClear').addEventListener('pointerdown', (e) => e.preventDefault());
+$('qClear').addEventListener('click', () => { $('q').value = ''; renderList(); searchVod(); setSearching(); });
+
+// Vista de canales: lista o cuadrícula (se recuerda en este móvil).
+let view = store.get('sc_view', 'list') === 'grid' ? 'grid' : 'list';
+function paintViewBtn() {
+  const b = $('viewBtn'); const t = L(view === 'grid' ? 'Ver en lista' : 'Ver en cuadrícula');
+  b.querySelector('use').setAttribute('href', view === 'grid' ? '#i-list' : '#i-grid');
+  b.setAttribute('aria-label', t); b.title = t;
+}
+$('viewBtn').addEventListener('click', () => { buzz(); view = view === 'grid' ? 'list' : 'grid'; store.set('sc_view', view); paintViewBtn(); renderList(); });
+paintViewBtn();
+
+// Cuadrícula: se pinta por tandas al bajar, y cada logo se descarga solo cuando aparece en pantalla.
+const GRID_STEP = 120;
+let gridItems = [], gridShown = 0, gridObs = null;
+function initials(name) {
+  const w = String(name || '').replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(Boolean);
+  if (!w.length) return '?';
+  return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase();
+}
+function hue(s) { let h = 0; for (const ch of String(s || '')) h = (h * 31 + ch.codePointAt(0)) % 360; return h; }
+function tileHtml(c) {
+  const lg = /^https?:\/\//i.test(c.lg || '') ? c.lg : '';
+  const badge = (c.f ? '⭐' : '') + (c.l ? '🔒' : '') + (editMode && c.e ? '✎' : '');
+  return `<button class="tile${c.id === state.id ? ' cur' : ''}${editMode && !c.e ? ' ro' : ''}" data-id="${esc(c.id)}" title="${esc(c.name)}">` +
+    `<span class="lg" style="--h:${hue(c.name)}"><b>${esc(initials(c.name))}</b>` +
+    (lg ? `<img src="${esc(lg)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '') + `</span>` +
+    (c.n ? `<span class="tn">${c.n}</span>` : '') + (badge ? `<span class="tb">${badge}</span>` : '') +
+    `<span class="tt">${esc(c.name)}</span></button>`;
+}
+function moreGrid() {
+  const box = $('list');
+  const old = box.querySelector('.gmore'); if (old) old.remove();
+  const next = gridItems.slice(gridShown, gridShown + GRID_STEP);
+  gridShown += next.length;
+  box.insertAdjacentHTML('beforeend', next.map(tileHtml).join(''));
+  if (gridShown >= gridItems.length) return;
+  const s = document.createElement('div'); s.className = 'gmore'; box.appendChild(s);
+  if (!('IntersectionObserver' in window)) { moreGrid(); return; }
+  if (!gridObs) gridObs = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) moreGrid(); }, { rootMargin: '800px 0px' });
+  gridObs.disconnect(); gridObs.observe(s);
+}
+// Logo cargado: se tapa la inicial. Logo roto: se quita y quedan las iniciales.
+$('list').addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.parentNode.classList.add('ok'); }, true);
+$('list').addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 
 function renderList(onlyHighlight) {
   const box = $('list');
   if (onlyHighlight) {
-    box.querySelectorAll('.item').forEach((el) => el.classList.toggle('cur', el.dataset.id === state.id));
+    box.querySelectorAll('.item,.tile').forEach((el) => el.classList.toggle('cur', el.dataset.id === state.id));
     return;
   }
   const q = norm($('q').value);
@@ -398,7 +463,10 @@ function renderList(onlyHighlight) {
   else if (group === '__recent') items = items.filter((c) => c.r).sort((a, b) => a.r - b.r);
   else if (group) items = items.filter((c) => c.g === group);
   if (q) items = items.filter((c) => norm(c.name).includes(q) || String(c.n) === q);
+  if (gridObs) gridObs.disconnect();
+  box.className = view === 'grid' && channels.length ? 'cgrid' : 'list';
   if (!channels.length) { box.innerHTML = '<div class="muted">' + L('La TV aún no tiene canales. Agrega desde World IPTV o envía una lista.') + '</div>'; return; }
+  if (view === 'grid') { gridItems = items; gridShown = 0; box.innerHTML = ''; moreGrid(); return; }
   box.innerHTML = items.slice(0, 400).map((c) =>
     `<button class="item${c.id === state.id ? ' cur' : ''}${editMode && !c.e ? ' ro' : ''}" data-id="${esc(c.id)}"><span class="n">${c.n || '★'}</span>` +
     `<span style="flex:1;min-width:0"><div class="nm">${esc(c.name)}${c.f ? ' ⭐' : ''}${c.l ? ' 🔒' : ''}</div>` +
@@ -407,7 +475,7 @@ function renderList(onlyHighlight) {
   ).join('') + (items.length > 400 ? `<div class="muted">${tx('… y ' + (items.length - 400) + ' más. Usa la búsqueda.')}</div>` : '');
 }
 $('list').addEventListener('click', (e) => {
-  const el = e.target.closest('.item');
+  const el = e.target.closest('.item,.tile');
   if (!el) return;
   if (editMode) { openEdit(el.dataset.id); return; }
   buzz(); send({ t: 'play', id: el.dataset.id }); toast('▶ Cambiando de canal');
