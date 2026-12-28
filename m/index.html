@@ -259,12 +259,18 @@
     <div class="card">
       <h3><svg class="ic"><use href="#i-list"/></svg>Lista IPTV (M3U)</h3>
       <input id="m3uUrl" type="url" placeholder="https://…/lista.m3u">
+      <div style="height:8px"></div>
+      <input id="m3uName" placeholder="Nombre de la lista (opcional)">
       <div class="row">
         <button class="btn p" onclick="sendM3uUrl()"><svg class="ic"><use href="#i-download"/></svg>Cargar URL</button>
         <label class="btn"><svg class="ic"><use href="#i-upload"/></svg>Subir archivo<input type="file" accept=".m3u,.m3u8,.txt" style="display:none" onchange="sendM3uFile(this)"></label>
       </div>
+      <div id="listsBox" style="display:none">
+        <p class="muted">Listas en la TV · toca una para cambiarle el nombre</p>
+        <div id="listsChips"></div>
+      </div>
     </div>
-    <div class="card">
+    <div class="card" id="iptvCard">
       <h3><svg class="ic"><use href="#i-globe"/></svg>World IPTV</h3>
       <p class="muted">Abre en la TV el explorador de canales gratuitos por país, categoría o idioma.</p>
       <button class="btn wide" onclick="ctl('iptv'); toast('🌍 Abriendo World IPTV en la TV')"><svg class="ic"><use href="#i-globe"/></svg>Abrir en la TV</button>

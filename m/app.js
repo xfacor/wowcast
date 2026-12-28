@@ -225,10 +225,36 @@ function renderState() {
   $('nowFav').style.visibility = state.title ? 'visible' : 'hidden';
   $('sleepInfo').textContent = state.sleepAt ? tx('Se apagará a las ' + new Date(state.sleepAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : L('Sin temporizador');
   $('ver').textContent = state.version ? tx('App de TV v' + state.version) : '';
+  renderStore();
+  renderLists();
   renderList(true);
   renderPlay();
   renderHealth();
 }
+
+// La versión de Amazon de la TV no trae World IPTV: se oculta su tarjeta (con las demás TVs no cambia nada).
+function renderStore() {
+  const amz = state.store === 'amazon';
+  if (amz || renderStore._amz) { $('iptvCard').style.display = amz ? 'none' : ''; renderStore._amz = amz; }
+  // Aviso que la TV manda al móvil (p. ej. una opción que esa versión no tiene).
+  if (state.note && state.note.id !== renderStore._note) { renderStore._note = state.note.id; toast(state.note.text); }
+}
+
+// Listas de la TV (solo las TVs que lo permiten las mandan): tocar una le cambia el nombre.
+function renderLists() {
+  const lists = Array.isArray(state.lists) ? state.lists : [];
+  const key = JSON.stringify(lists);
+  if (key === renderLists._k) return;
+  renderLists._k = key;
+  $('listsBox').style.display = lists.length ? '' : 'none';
+  $('listsChips').innerHTML = lists.map((l) => `<button class="chip" data-id="${esc(l.id)}" data-name="${esc(l.name)}">✏️ ${esc(l.name)}</button>`).join('');
+}
+$('listsChips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const name = prompt(L('Nuevo nombre de la lista'), b.dataset.name || '');
+  if (name == null || !name.trim()) return;
+  buzz(); send({ t: 'renameList', id: b.dataset.id, name: name.trim().slice(0, 60) });
+});
 
 // ---------------------------------------------------------------- reproducción: barra, audio, subtítulos, episodios
 let seekDrag = false, posBase = 0, posAt = 0;
@@ -465,7 +491,7 @@ function renderList(onlyHighlight) {
   if (q) items = items.filter((c) => norm(c.name).includes(q) || String(c.n) === q);
   if (gridObs) gridObs.disconnect();
   box.className = view === 'grid' && channels.length ? 'cgrid' : 'list';
-  if (!channels.length) { box.innerHTML = '<div class="muted">' + L('La TV aún no tiene canales. Agrega desde World IPTV o envía una lista.') + '</div>'; return; }
+  if (!channels.length) { box.innerHTML = '<div class="muted">' + L(state.store === 'amazon' ? 'La TV aún no tiene canales. Envía tu lista M3U desde aquí.' : 'La TV aún no tiene canales. Agrega desde World IPTV o envía una lista.') + '</div>'; return; }
   if (view === 'grid') { gridItems = items; gridShown = 0; box.innerHTML = ''; moreGrid(); return; }
   box.innerHTML = items.slice(0, 400).map((c) =>
     `<button class="item${c.id === state.id ? ' cur' : ''}${editMode && !c.e ? ' ro' : ''}" data-id="${esc(c.id)}"><span class="n">${c.n || '★'}</span>` +
@@ -687,8 +713,9 @@ function sendUrl(save) {
 function sendM3uUrl() {
   const url = $('m3uUrl').value.trim();
   if (!/^https?:\/\//i.test(url)) { toast('URL de lista no válida'); return; }
-  send({ t: 'm3u', url, name: url.split('/')[2] || L('Lista') });
-  toast('📥 La TV está descargando la lista'); $('m3uUrl').value = '';
+  const nm = $('m3uName').value.trim().slice(0, 60);
+  send({ t: 'm3u', url, name: nm || url.split('/')[2] || L('Lista') });
+  toast('📥 La TV está descargando la lista'); $('m3uUrl').value = ''; $('m3uName').value = '';
 }
 function sendM3uFile(input) {
   const f = input.files && input.files[0];
@@ -697,7 +724,8 @@ function sendM3uFile(input) {
   const max = 5 * 1024 * 1024;
   if (f.size > max) { toast('Archivo muy grande (máx. 5 MB).'); return; }
   const r = new FileReader();
-  r.onload = () => { send({ t: 'm3u', text: String(r.result), name: f.name.replace(/\.(m3u8?|txt)$/i, '') }); toast('📤 Lista enviada a la TV'); };
+  const nm = $('m3uName').value.trim().slice(0, 60);
+  r.onload = () => { send({ t: 'm3u', text: String(r.result), name: nm || f.name.replace(/\.(m3u8?|txt)$/i, '') }); toast('📤 Lista enviada a la TV'); $('m3uName').value = ''; };
   r.readAsText(f);
   input.value = '';
 }
